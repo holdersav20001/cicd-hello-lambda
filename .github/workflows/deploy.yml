@@ -53,6 +53,7 @@ jobs:
         with:
           name: sam-build
           path: .aws-sam/
+          include-hidden-files: true
 
   # ── 4. DEPLOY DEV (auto on push to dev/main) ───────────────────────────────
   deploy-dev:
