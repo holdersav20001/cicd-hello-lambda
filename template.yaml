@@ -1,0 +1,54 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+
+Description: >
+  cicd-hello-lambda
+  CI/CD pipeline learning project — simple Hello Lambda across local/dev/prod
+
+Globals:
+  Function:
+    Timeout: 10
+    MemorySize: 128
+    Runtime: python3.12
+    Environment:
+      Variables:
+        ENVIRONMENT: !Ref Environment
+
+Parameters:
+  Environment:
+    Type: String
+    Default: dev
+    AllowedValues:
+      - local
+      - dev
+      - prod
+    Description: Deployment environment
+
+Resources:
+  HelloFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "hello-lambda-${Environment}"
+      CodeUri: src/
+      Handler: handler.lambda_handler
+      Description: Returns a Hello message
+      Events:
+        HelloApi:
+          Type: HttpApi
+          Properties:
+            Path: /hello
+            Method: GET
+      Tags:
+        Environment: !Ref Environment
+        Project: cicd-hello-lambda
+
+Outputs:
+  HelloApi:
+    Description: API Gateway endpoint URL
+    Value: !Sub "https://${ServerlessHttpApi}.execute-api.${AWS::Region}.amazonaws.com/hello"
+  HelloFunction:
+    Description: Lambda Function ARN
+    Value: !GetAtt HelloFunction.Arn
+  HelloFunctionRole:
+    Description: IAM Role for the Lambda function
+    Value: !GetAtt HelloFunctionRole.Arn
